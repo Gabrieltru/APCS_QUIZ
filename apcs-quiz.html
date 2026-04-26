@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AP CS A — Classes in Java Quiz</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0f14;
+      --surface: #161921;
+      --surface2: #1e2230;
+      --border: #2a2f40;
+      --accent: #00e5a0;
+      --accent-dim: rgba(0,229,160,0.12);
+      --accent-dim2: rgba(0,229,160,0.06);
+      --red: #ff4d6a;
+      --red-dim: rgba(255,77,106,0.12);
+      --text: #eef0f7;
+      --muted: #7c8099;
+      --code-bg: #0a0c10;
+      --radius: 10px;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Syne', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem 4rem;
+    }
+
+    /* ── HEADER ── */
+    header {
+      width: 100%;
+      max-width: 680px;
+      margin-bottom: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    header h1 {
+      font-size: clamp(24px, 5vw, 36px);
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--text);
+    }
+    header p {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* ── PROGRESS ── */
+    .progress-wrap {
+      width: 100%;
+      max-width: 680px;
+      margin-bottom: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .bar {
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 2px;
+      transition: width 0.4s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ── CARD ── */
+    .card {
+      width: 100%;
+      max-width: 680px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      animation: fadeUp 0.3s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .q-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .q-text {
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.55;
+      color: var(--text);
+      margin-bottom: 1.25rem;
+    }
+
+    /* ── CODE BLOCK ── */
+    .code-block {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.7;
+      color: #a9b1d6;
+      margin-bottom: 1.5rem;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .code-block .kw  { color: #bb9af7; }
+    .code-block .ty  { color: #7dcfff; }
+    .code-block .fn  { color: #7aa2f7; }
+    .code-block .st  { color: #9ece6a; }
+    .code-block .cm  { color: #565f89; font-style: italic; }
+    .code-block .nm  { color: #ff9e64; }
+
+    /* ── OPTIONS ── */
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 1.5rem;
+    }
+    .opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface2);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      text-align: left;
+      width: 100%;
+      font-family: var(--sans);
+    }
+    .opt:hover:not(:disabled) {
+      border-color: rgba(0,229,160,0.4);
+      background: var(--accent-dim2);
+    }
+    .opt-letter {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      transition: background 0.15s, color 0.15s;
+    }
+    .opt-text {
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.5;
+      padding-top: 3px;
+    }
+
+    /* states */
+    .opt.correct {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+    .opt.correct .opt-letter {
+      background: var(--accent);
+      color: #0d0f14;
+    }
+    .opt.wrong {
+      border-color: var(--red);
+      background: var(--red-dim);
+    }
+    .opt.wrong .opt-letter {
+      background: var(--red);
+      color: #fff;
+    }
+    .opt:disabled { cursor: default; }
+
+    /* ── FEEDBACK ── */
+    .feedback {
+      display: none;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+      border-left: 3px solid transparent;
+    }
+    .feedback.show { display: block; animation: fadeUp 0.2s ease both; }
+    .feedback.correct {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: #83f5cf;
+    }
+    .feedback.wrong {
+      background: var(--red-dim);
+      border-color: var(--red);
+      color: #ffa0b0;
+    }
+    .feedback strong { display: block; margin-bottom: 4px; font-weight: 600; }
+    .feedback code {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: rgba(255,255,255,0.07);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* ── NAV ── */
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .score-chip {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .score-chip span { color: var(--accent); }
+    .next-btn {
+      display: none;
+      padding: 10px 22px;
+      background: var(--accent);
+      color: #0d0f14;
+      border: none;
+      border-radius: var(--radius);
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .next-btn:hover { opacity: 0.88; }
+    .next-btn:active { transform: scale(0.97); }
+
+    /* ── RESULTS ── */
+    .results-card {
+      width: 100%;
+      max-width: 680px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 3rem 2rem;
+      text-align: center;
+      animation: fadeUp 0.4s ease both;
+      display: none;
+    }
+    .results-card.show { display: block; }
+    .trophy { font-size: 48px; margin-bottom: 1rem; }
+    .big-score {
+      font-size: 72px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .score-sub {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+    .result-msg {
+      font-size: 16px;
+      color: var(--text);
+      margin-bottom: 2.5rem;
+      max-width: 420px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.6;
+    }
+
+    /* breakdown */
+    .breakdown {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 10px;
+      margin-bottom: 2rem;
+      text-align: left;
+    }
+    .breakdown-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+    }
+    .breakdown-item.c { border-color: rgba(0,229,160,0.3); }
+    .breakdown-item.w { border-color: rgba(255,77,106,0.3); }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    }
+    .dot.c { background: var(--accent); }
+    .dot.w { background: var(--red); }
+    .breakdown-q { color: var(--text); flex: 1; line-height: 1.4; }
+
+    .retry-btn {
+      padding: 12px 32px;
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .retry-btn:hover { background: var(--accent-dim); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 500px) {
+      .card, .results-card { padding: 1.5rem; }
+      .big-score { font-size: 56px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="tag">AP Computer Science A</div>
+    <h1>Classes in Java — Quiz</h1>
+    <p>10 questions · Fields, Constructors, Methods, Encapsulation, Static vs Instance</p>
+  </header>
+
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-meta">
+      <span id="progressLabel">Question 1 of 10</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="bar"><div class="bar-fill" id="barFill" style="width:0%"></div></div>
+  </div>
+
+  <div class="card" id="quizCard">
+    <div class="q-num" id="qNum"></div>
+    <div class="q-text" id="qText"></div>
+    <div class="code-block" id="qCode" style="display:none"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="nav">
+      <div class="score-chip">Score: <span id="scoreDisp">0</span> / <span id="totalDisp">0</span></div>
+      <button class="next-btn" id="nextBtn">Next →</button>
+    </div>
+  </div>
+
+  <div class="results-card" id="resultsCard">
+    <div class="trophy" id="trophy"></div>
+    <div class="big-score" id="bigScore"></div>
+    <div class="score-sub" id="scoreSub"></div>
+    <div class="result-msg" id="resultMsg"></div>
+    <div class="breakdown" id="breakdown"></div>
+    <button class="retry-btn" onclick="restart()">Try again</button>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "Which keyword is used to create a new object from a class?",
+        code: null,
+        opts: ["create", "build", "new", "make"],
+        ans: 2,
+        exp: "The <code>new</code> keyword allocates memory and calls the constructor to create an instance of the class."
+      },
+      {
+        q: "What is the correct term for variables declared inside a class but outside any method?",
+        code: null,
+        opts: ["Local variables", "Parameters", "Instance variables (fields)", "Return values"],
+        ans: 2,
+        exp: "Instance variables, also called fields, are declared in the class body. Each object gets its own independent copy."
+      },
+      {
+        q: "What is wrong with this constructor declaration?",
+        code: `<span class="kw">public</span> <span class="ty">int</span> <span class="fn">BankAccount</span>(<span class="ty">String</span> o) {\n  owner = o;\n}`,
+        opts: [
+          "Nothing is wrong",
+          "Constructors cannot take parameters",
+          "Constructors must not have a return type",
+          "The parameter name is invalid"
+        ],
+        ans: 2,
+        exp: "Constructors have <strong>no return type</strong> — not even <code>void</code>. Adding <code>int</code> turns it into a regular method, so it won't be treated as a constructor."
+      },
+      {
+        q: "Which access modifier makes a field accessible ONLY within its own class?",
+        code: null,
+        opts: ["public", "protected", "default (no modifier)", "private"],
+        ans: 3,
+        exp: "<code>private</code> restricts access to within the same class only. This is the cornerstone of encapsulation in AP CS."
+      },
+      {
+        q: "An accessor (getter) method should:",
+        code: null,
+        opts: [
+          "Modify a field and return void",
+          "Return a field value without modifying any state",
+          "Call the constructor to reset the object",
+          "Always be declared private"
+        ],
+        ans: 1,
+        exp: "Accessors <strong>read</strong> and return field values. They must not change the state of any instance variable."
+      },
+      {
+        q: "What does this code print?",
+        code: `<span class="kw">public class</span> <span class="ty">Counter</span> {\n  <span class="kw">private static int</span> count = <span class="nm">0</span>;\n  <span class="kw">public</span> <span class="fn">Counter</span>() { count++; }\n  <span class="kw">public static int</span> <span class="fn">getCount</span>() { <span class="kw">return</span> count; }\n}\n\n<span class="ty">Counter</span> a = <span class="kw">new</span> <span class="fn">Counter</span>();\n<span class="ty">Counter</span> b = <span class="kw">new</span> <span class="fn">Counter</span>();\nSystem.out.println(<span class="ty">Counter</span>.<span class="fn">getCount</span>());`,
+        opts: ["0", "1", "2", "Compiler error"],
+        ans: 2,
+        exp: "<code>count</code> is <code>static</code> — shared by all objects. Each constructor call increments the same variable, so after creating two objects it equals 2."
+      },
+      {
+        q: "Which line correctly calls a static method named getTotal() on a class named Cart?",
+        code: null,
+        opts: [
+          "cart1.getTotal()",
+          "Cart.getTotal()",
+          "new Cart.getTotal()",
+          "getTotal(Cart)"
+        ],
+        ans: 1,
+        exp: "Static methods belong to the <strong>class</strong>, not any instance. Call them using the class name: <code>Cart.getTotal()</code>."
+      },
+      {
+        q: "What is the primary purpose of encapsulation?",
+        code: null,
+        opts: [
+          "To make all fields public for easy access",
+          "To hide internal data and control access through public methods",
+          "To prevent any subclasses from being created",
+          "To allow a class to have multiple constructors"
+        ],
+        ans: 1,
+        exp: "Encapsulation hides fields (<code>private</code>) and exposes controlled access through <code>public</code> methods, preventing invalid data from being set directly on a field."
+      },
+      {
+        q: "According to AP CS conventions, how should a constant be declared?",
+        code: null,
+        opts: [
+          "private int MAX = 100;",
+          "public static final int MAX = 100;",
+          "public int MAX = 100;",
+          "static int MAX = 100;"
+        ],
+        ans: 1,
+        exp: "AP rule of thumb: constants use <code>public static final</code>. This makes them accessible everywhere, shared across all instances, and immutable."
+      },
+      {
+        q: "A mutator (setter) for a balance field should:",
+        code: null,
+        opts: [
+          "Be declared with no parameters",
+          "Always accept any value passed in without checking",
+          "Potentially validate input before updating the field",
+          "Return the new balance value"
+        ],
+        ans: 2,
+        exp: "Mutators often <strong>validate input</strong> before updating a field — for example, rejecting a negative deposit amount — giving you control over the object's state."
+      }
+    ];
+
+    let current = 0, score = 0, answered = false;
+    const results = new Array(questions.length).fill(null);
+
+    const letters = ['A','B','C','D'];
+
+    function render() {
+      const q = questions[current];
+      const pct = Math.round((current / questions.length) * 100);
+
+      document.getElementById('progressLabel').textContent = `Question ${current + 1} of ${questions.length}`;
+      document.getElementById('progressPct').textContent = pct + '%';
+      document.getElementById('barFill').style.width = pct + '%';
+      document.getElementById('qNum').textContent = `Q${current + 1} of ${questions.length}`;
+      document.getElementById('qText').textContent = q.q;
+      document.getElementById('scoreDisp').textContent = score;
+      document.getElementById('totalDisp').textContent = current;
+
+      const codeEl = document.getElementById('qCode');
+      if (q.code) {
+        codeEl.style.display = 'block';
+        codeEl.innerHTML = q.code;
+      } else {
+        codeEl.style.display = 'none';
+      }
+
+      const optWrap = document.getElementById('options');
+      optWrap.innerHTML = '';
+      q.opts.forEach((o, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'opt';
+        btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span class="opt-text">${o}</span>`;
+        btn.addEventListener('click', () => choose(i));
+        optWrap.appendChild(btn);
+      });
+
+      const fb = document.getElementById('feedback');
+      fb.className = 'feedback';
+      fb.innerHTML = '';
+
+      document.getElementById('nextBtn').style.display = 'none';
+      answered = false;
+
+      // re-trigger animation
+      const card = document.getElementById('quizCard');
+      card.style.animation = 'none';
+      card.offsetHeight;
+      card.style.animation = '';
+    }
+
+    function choose(i) {
+      if (answered) return;
+      answered = true;
+
+      const q = questions[current];
+      const opts = document.querySelectorAll('.opt');
+      opts.forEach(b => b.disabled = true);
+
+      const correct = i === q.ans;
+      if (correct) score++;
+      results[current] = correct;
+
+      opts[q.ans].classList.add('correct');
+      if (!correct) opts[i].classList.add('wrong');
+
+      document.getElementById('scoreDisp').textContent = score;
+      document.getElementById('totalDisp').textContent = current + 1;
+
+      const fb = document.getElementById('feedback');
+      fb.className = 'feedback show ' + (correct ? 'correct' : 'wrong');
+      fb.innerHTML = `<strong>${correct ? '✓ Correct!' : '✗ Incorrect'}</strong>${q.exp}`;
+
+      const nxt = document.getElementById('nextBtn');
+      nxt.style.display = 'inline-block';
+      nxt.textContent = current === questions.length - 1 ? 'See Results →' : 'Next →';
+    }
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      current++;
+      if (current >= questions.length) { showResults(); return; }
+      render();
+    });
+
+    function showResults() {
+      document.getElementById('quizCard').style.display = 'none';
+      document.getElementById('progressWrap').style.display = 'none';
+
+      const pct = Math.round((score / questions.length) * 100);
+      const res = document.getElementById('resultsCard');
+
+      document.getElementById('trophy').textContent = pct >= 90 ? '🏆' : pct >= 70 ? '🎯' : '📖';
+      document.getElementById('bigScore').textContent = `${score}/10`;
+      document.getElementById('scoreSub').textContent = `${pct}% correct`;
+      document.getElementById('resultMsg').textContent =
+        pct >= 90 ? "Excellent work — you've mastered Java classes!" :
+        pct >= 70 ? "Good effort! Review the questions you missed and you'll nail it." :
+        "Keep studying — go back over the slides on encapsulation and static members.";
+
+      const bd = document.getElementById('breakdown');
+      bd.innerHTML = questions.map((q, i) =>
+        `<div class="breakdown-item ${results[i] ? 'c' : 'w'}">
+          <div class="dot ${results[i] ? 'c' : 'w'}"></div>
+          <div class="breakdown-q">Q${i+1}: ${q.q.length > 60 ? q.q.slice(0,57)+'…' : q.q}</div>
+        </div>`
+      ).join('');
+
+      res.classList.add('show');
+    }
+
+    function restart() {
+      current = 0; score = 0; answered = false;
+      results.fill(null);
+      document.getElementById('quizCard').style.display = 'block';
+      document.getElementById('progressWrap').style.display = 'flex';
+      document.getElementById('resultsCard').classList.remove('show');
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
